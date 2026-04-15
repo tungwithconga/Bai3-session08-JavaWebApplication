@@ -1,0 +1,56 @@
+# Bài 3 – Validator đặc thù ngành Ngân hàng (FinTech)
+
+## 1. Input / Output
+
+- **Input**: withdrawAmount (kiểu Long hoặc Integer) do khách hàng nhập khi rút tiền.
+- **Output**:
+  - Nếu hợp lệ → hệ thống xử lý rút tiền.
+  - Nếu không hợp lệ → trả về thông báo lỗi (400 Bad Request) với message rõ ràng.
+
+## 2. Quy tắc nghiệp vụ
+
+1. Số tiền rút phải >= 50.000 VNĐ.
+2. Số tiền rút phải là bội số của 10.000 VNĐ.
+3. Không được null hoặc âm.
+
+## 3. Vấn đề với Annotation có sẵn
+
+- @Min, @Max chỉ kiểm tra giới hạn trên/dưới, không kiểm tra bội số.
+- Nếu viết if-else trong Controller sẽ vi phạm Clean Code, khó bảo trì.
+
+## 4. Giải pháp thiết kế
+
+- Tạo **Custom Annotation**: @MultipleOfTenThousand.
+- Tách logic kiểm tra ra khỏi Controller, đặt trong lớp ConstraintValidator.
+- Controller chỉ cần dùng @Valid + BindingResult để kích hoạt validator.
+
+## 5. Pseudocode Validator
+
+function isValid(value):
+if value == null:
+return false
+if value < 50000:
+return false
+if value % 10000 != 0:
+return false
+return true
+
+Code
+
+## 6. Sơ đồ kiểm tra logic
+
+[Nhập withdrawAmount]
+       ↓
+[Kiểm tra null?] → Nếu null → Lỗi
+       ↓
+[Kiểm tra >= 50.000?] → Nếu < 50.000 → Lỗi
+       ↓
+[Kiểm tra chia hết cho 10.000?] → Nếu không chia hết → Lỗi
+       ↓
+[Hợp lệ] → Cho phép rút tiền
+
+## 7. Kết quả
+
+- Người dùng nhập null, âm, < 50k, hoặc không chia hết cho 10k → bị chặn ngay, trả về thông báo lỗi.
+- Người dùng nhập hợp lệ (ví dụ 100.000, 150.000) → hệ thống xử lý bình thường.
+- Logic được tách biệt khỏi Controller, đảm bảo Clean Code, dễ tái sử dụng.
